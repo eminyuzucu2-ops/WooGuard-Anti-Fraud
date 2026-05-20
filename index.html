@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>WooGuard - WooCommerce Anti-Fraud Documentation</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			--primary: #6366f1;
+			--primary-glow: rgba(99, 102, 241, 0.15);
+			--text-main: #1e293b;
+			--text-muted: #64748b;
+			--bg-sidebar: #f8fafc;
+			--bg-content: #ffffff;
+			--border: #e2e8f0;
+			--code-bg: #f1f5f9;
+			--code-text: #0f172a;
+			--success: #10b981;
+			--warning: #f59e0b;
+			--danger: #ef4444;
+		}
+
+		* {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+		}
+
+		body {
+			font-family: 'Inter', sans-serif;
+			color: var(--text-main);
+			background-color: var(--bg-content);
+			line-height: 1.6;
+			display: flex;
+		}
+
+		/* Sidebar Layout */
+		aside {
+			width: 280px;
+			background-color: var(--bg-sidebar);
+			border-right: 1px solid var(--border);
+			height: 100vh;
+			position: sticky;
+			top: 0;
+			padding: 40px 24px;
+			display: flex;
+			flex-direction: column;
+			gap: 24px;
+			overflow-y: auto;
+		}
+
+		.doc-brand {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+		}
+
+		.doc-brand svg {
+			width: 32px;
+			height: 32px;
+			color: var(--primary);
+		}
+
+		.doc-brand h2 {
+			font-family: 'Outfit', sans-serif;
+			font-size: 22px;
+			font-weight: 800;
+			color: #0f172a;
+		}
+
+		/* Segmented Rectangular Sidebar Language Switcher */
+		.lang-switcher-sidebar {
+			display: flex;
+			border-radius: 6px;
+			overflow: visible; /* Allowed visible to let the active scale pop out */
+			box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+			border: 1px solid rgba(0, 0, 0, 0.08);
+			width: 100%;
+			margin-bottom: 8px;
+			background: #ffffff;
+		}
+
+		.lang-btn-sidebar {
+			flex: 1;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			padding: 10px 12px;
+			border: 2px solid transparent; /* Layout-stable border */
+			cursor: pointer;
+			font-family: 'Outfit', sans-serif;
+			font-weight: 800;
+			font-size: 13px;
+			transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+			border-radius: 5px;
+		}
+
+		/* English Button - Always White & Deep Blue Theme */
+		.lang-btn-sidebar.btn-en {
+			background: #ffffff;
+			color: #1e3a8a;
+		}
+
+		.lang-btn-sidebar.btn-en.active {
+			background: #ffffff;
+			color: #1e3a8a;
+			border-color: #1e3a8a;
+			box-shadow: 0 0 15px rgba(30, 58, 138, 0.35);
+			transform: scale(1.06);
+			z-index: 10;
+			opacity: 1 !important;
+		}
+
+		/* Turkish Button - Always Crimson Red & White Theme */
+		.lang-btn-sidebar.btn-tr {
+			background: #c20e1a;
+			color: #ffffff;
+		}
+
+		.lang-btn-sidebar.btn-tr.active {
+			background: linear-gradient(135deg, #c20e1a, #ff2a3b);
+			color: #ffffff;
+			border-color: #ff2a3b;
+			box-shadow: 0 0 15px rgba(227, 10, 23, 0.45);
+			transform: scale(1.06);
+			z-index: 10;
+			opacity: 1 !important;
+		}
+
+		/* High Contrast using opacity alone, keeping color identity visible at all times */
+		.lang-btn-sidebar:not(.active) {
+			opacity: 0.5;
+		}
+
+		.lang-btn-sidebar:not(.active):hover {
+			opacity: 0.85;
+			transform: scale(1.02);
+		}
+
+		.flag-icon {
+			font-size: 14px;
+		}
+
+		.doc-nav {
+			list-style: none;
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+		}
+
+		.doc-nav a {
+			display: block;
+			padding: 10px 16px;
+			color: var(--text-muted);
+			text-decoration: none;
+			font-weight: 500;
+			border-radius: 8px;
+			transition: all 0.2s ease;
+		}
+
+		.doc-nav a:hover, .doc-nav .active a {
+			color: var(--primary);
+			background-color: var(--primary-glow);
+		}
+
+		/* Toggle Language Visibility */
+		body[lang="en"] .lang-tr { display: none !important; }
+		body[lang="tr"] .lang-en { display: none !important; }
+
+		/* Main Content Layout */
+		main {
+			flex: 1;
+			padding: 60px 80px;
+			max-width: 1000px;
+			position: relative;
+		}
+
+		header {
+			margin-bottom: 48px;
+			padding-bottom: 32px;
+			border-bottom: 1px solid var(--border);
+		}
+
+		header h1 {
+			font-family: 'Outfit', sans-serif;
+			font-size: 38px;
+			font-weight: 800;
+			color: #0f172a;
+			margin-bottom: 8px;
+		}
+
+		header p {
+			font-size: 16px;
+			color: var(--text-muted);
+		}
+
+		/* Document Structure */
+		section {
+			margin-bottom: 64px;
+			scroll-margin-top: 40px;
+		}
+
+		section h2 {
+			font-family: 'Outfit', sans-serif;
+			font-size: 26px;
+			font-weight: 700;
+			color: #0f172a;
+			margin-bottom: 20px;
+		}
+
+		section p {
+			margin-bottom: 20px;
+			color: #334155;
+			font-size: 15px;
+		}
+
+		/* Callout Box */
+		.callout {
+			background: #f8fafc;
+			border-left: 4px solid var(--primary);
+			border-radius: 0 12px 12px 0;
+			padding: 20px 24px;
+			margin: 24px 0;
+		}
+
+		.callout.warning {
+			border-left-color: var(--warning);
+			background: #fffbeb;
+		}
+
+		.callout.danger {
+			border-left-color: var(--danger);
+			background: #fef2f2;
+		}
+
+		.callout-title {
+			font-weight: 600;
+			color: #0f172a;
+			margin-bottom: 4px;
+		}
+
+		/* Code Blocks */
+		code {
+			font-family: monospace;
+			background-color: var(--code-bg);
+			color: var(--code-text);
+			padding: 2px 6px;
+			border-radius: 4px;
+			font-size: 14px;
+		}
+
+		pre {
+			background-color: #0f172a;
+			color: #f8fafc;
+			padding: 20px;
+			border-radius: 12px;
+			overflow-x: auto;
+			margin: 20px 0;
+		}
+
+		pre code {
+			background-color: transparent;
+			color: inherit;
+			padding: 0;
+			font-size: 13px;
+		}
+
+		/* Features List Grid */
+		.features-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+			gap: 20px;
+			margin: 32px 0;
+		}
+
+		.feature-card {
+			border: 1px solid var(--border);
+			border-radius: 12px;
+			padding: 20px;
+			transition: border-color 0.2s ease;
+		}
+
+		.feature-card:hover {
+			border-color: var(--primary);
+		}
+
+		.feature-card h3 {
+			font-size: 16px;
+			color: #0f172a;
+			margin-bottom: 8px;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		.feature-card h3 span {
+			color: var(--primary);
+			font-weight: bold;
+		}
+
+		/* Table Parameters */
+		table {
+			width: 100%;
+			border-collapse: collapse;
+			margin: 24px 0;
+		}
+
+		th, td {
+			padding: 12px 16px;
+			text-align: left;
+			border-bottom: 1px solid var(--border);
+			font-size: 14px;
+		}
+
+		th {
+			font-weight: 600;
+			color: #0f172a;
+			background-color: #f8fafc;
+		}
+
+		td strong {
+			color: #0f172a;
+		}
+
+		/* Settings Detail UI */
+		.settings-detail {
+			margin-top: 15px;
+			border-left: 3px solid var(--border);
+			padding-left: 15px;
+			margin-bottom: 15px;
+		}
+
+		.settings-detail strong {
+			color: #0f172a;
+		}
+
+		.settings-badge {
+			display: inline-block;
+			font-size: 10px;
+			font-weight: 700;
+			padding: 2px 6px;
+			border-radius: 4px;
+			margin-left: 6px;
+		}
+
+		.badge-adv { background: rgba(99, 102, 241, 0.1); color: #6366f1; border: 1px solid rgba(99, 102, 241, 0.2); }
+		.badge-sens { background: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.2); }
+		.badge-boost { background: rgba(99, 102, 241, 0.1); color: #6366f1; border: 1px solid rgba(99, 102, 241, 0.2); }
+		.badge-sec { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
+		.badge-list { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
+
+		/* Responsive styling */
+		@media (max-width: 900px) {
+			body {
+				flex-direction: column;
+			}
+			aside {
+				width: 100%;
+				height: auto;
+				position: static;
+				padding: 24px;
+			}
+			main {
+				padding: 40px 24px;
+			}
+		}
+	</style>
+</head>
+<body lang="en">
+
+	<aside>
+		<!-- Brand Logo / Writing -->
+		<div class="doc-brand">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+				<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+			</svg>
+			<h2>WooGuard Docs</h2>
+		</div>
+
+		<!-- Segmented Rectangular Sidebar Language Switcher (Right under WooGuard brand) -->
+		<div class="lang-switcher-sidebar">
+			<button class="lang-btn-sidebar btn-en active" data-lang="en">
+				<span class="flag-icon">🇬🇧</span> EN
+			</button>
+			<button class="lang-btn-sidebar btn-tr" data-lang="tr">
+				<span class="flag-icon">🇹🇷</span> TR
+			</button>
+		</div>
+
+		<ul class="doc-nav">
+			<li class="active">
+				<a href="#introduction" class="lang-en">Introduction</a>
+				<a href="#introduction" class="lang-tr">Başlangıç</a>
+			</li>
+			<li>
+				<a href="#installation" class="lang-en">Installation</a>
+				<a href="#installation" class="lang-tr">Kurulum</a>
+			</li>
+			<li>
+				<a href="#risk-rules" class="lang-en">Risk Calculations</a>
+				<a href="#risk-rules" class="lang-tr">Risk Hesaplama</a>
+			</li>
+			<li>
+				<a href="#settings" class="lang-en">Shield Settings</a>
+				<a href="#settings" class="lang-tr">Güvenlik Ayarları</a>
+			</li>
+			<li>
+				<a href="#scanning" class="lang-en">On-Demand Scanning</a>
+				<a href="#scanning" class="lang-tr">Manuel Tarama</a>
+			</li>
+			<li>
+				<a href="#developer" class="lang-en">Developer Guide</a>
+				<a href="#developer" class="lang-tr">Geliştirici Kılavuzu</a>
+			</li>
+		</ul>
+	</aside>
+
+	<main>
+		<!-- Main Padding Wrapper -->
+		<div class="content-container">
+			<header>
+				<div class="lang-en">
+					<h1>WooGuard Anti-Fraud Guide</h1>
+					<p>A comprehensive user manual for installing, configuring, and leveraging the WooGuard Anti-Fraud and Risk Shield plugin for WooCommerce.</p>
+				</div>
+				<div class="lang-tr">
+					<h1>WooGuard Kullanım Kılavuzu</h1>
+					<p>WooCommerce için geliştirilen WooGuard Sahtekarlık Önleme ve Risk Kalkanı eklentisinin kurulum, yapılandırma ve kullanım kılavuzu.</p>
+				</div>
+			</header>
+
+			<section id="introduction">
+				<div class="lang-en">
+					<h2>Introduction</h2>
+					<p>WooGuard is a premium, lightweight anti-fraud solution designed to keep WooCommerce stores secure from chargebacks, fake checkouts, and bad actors. By implementing a local rules engine and intelligent API fallbacks, WooGuard scores checkouts instantly without requiring expensive monthly subscriptions.</p>
+				</div>
+				<div class="lang-tr">
+					<h2>Başlangıç</h2>
+					<p>WooGuard, WooCommerce mağazanızı ters ibraz (chargeback), sahte siparişler ve kötü niyetli alıcılardan korumak için tasarlanmış yüksek performanslı bir güvenlik eklentisidir. Gelişmiş yerel kuralları ve akıllı API mekanizması sayesinde siparişlerin risk skorunu ödeme anında anlık olarak hesaplar.</p>
+				</div>
+
+				<div class="features-grid">
+					<div class="feature-card">
+						<div class="lang-en">
+							<h3><span>✓</span> Real-Time Analysis</h3>
+							<p>Calculates threat indicators dynamically during order processing to block threats instantly.</p>
+						</div>
+						<div class="lang-tr">
+							<h3><span>✓</span> Anlık Risk Analizi</h3>
+							<p>Sipariş verildiği anda arka planda kuralları sorgular ve şüpheli işlemleri hemen tespit eder.</p>
+						</div>
+					</div>
+					<div class="feature-card">
+						<div class="lang-en">
+							<h3><span>✓</span> Proxy & VPN Shield</h3>
+							<p>Filters connections routing through anonymous proxy networks, VPS servers, and Tor nodes.</p>
+						</div>
+						<div class="lang-tr">
+							<h3><span>✓</span> Proxy & VPN Engelleyici</h3>
+							<p>Ziyaretçinin anonim proxy ağları, Tor veya sunucu IP'leri üzerinden gelip gelmediğini doğrular.</p>
+						</div>
+					</div>
+					<div class="feature-card">
+						<div class="lang-en">
+							<h3><span>✓</span> GeoIP Address Verifier</h3>
+							<p>Checks if billing country coordinates align with the buyer's IP location to prevent spoofing.</p>
+						</div>
+						<div class="lang-tr">
+							<h3><span>✓</span> GeoIP Konum Uyumsuzluğu</h3>
+							<p>Fatura adresindeki ülke ile siparişin verildiği IP adresinin konumunu karşılaştırıp doğruluk kontrolü yapar.</p>
+						</div>
+					</div>
+					<div class="feature-card">
+						<div class="lang-en">
+							<h3><span>✓</span> Disposable Domain Filter</h3>
+							<p>Identifies temporary, disposable, and garbage emails used to bypass account setups.</p>
+						</div>
+						<div class="lang-tr">
+							<h3><span>✓</span> Tek Kullanımlık E-posta Engeli</h3>
+							<p>Geçici ve sahte e-posta servisleri üzerinden (örn. yopmail) sahte hesap açılmasını engeller.</p>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section id="installation">
+				<div class="lang-en">
+					<h2>Installation</h2>
+					<p>Installing WooGuard is straightforward. Follow these steps to secure your store:</p>
+					<div class="callout">
+						<div class="callout-title">Prerequisites</div>
+						<p>Ensure you have WordPress 5.8+ and WooCommerce 5.5+ installed and active on your web server.</p>
+					</div>
+					<p><strong>Step-by-step Guide:</strong></p>
+					<ol style="margin-left: 20px; margin-bottom: 20px; font-size: 15px;">
+						<li style="margin-bottom: 8px;">Compress the <code>wooguard-anti-fraud</code> directory into a single ZIP file: <code>wooguard-anti-fraud.zip</code>.</li>
+						<li style="margin-bottom: 8px;">Navigate to your WordPress admin panel and click <strong>Plugins > Add New > Upload Plugin</strong>.</li>
+						<li style="margin-bottom: 8px;">Choose the ZIP file and select <strong>Install Now</strong>.</li>
+						<li style="margin-bottom: 8px;">Click <strong>Activate Plugin</strong>.</li>
+					</ol>
+				</div>
+				<div class="lang-tr">
+					<h2>Kurulum</h2>
+					<p>WooGuard kurulumu oldukça kolaydır. Mağazanızı korumaya başlamak için şu adımları izleyin:</p>
+					<div class="callout">
+						<div class="callout-title">Gereksinimler</div>
+						<p>Sisteminizde WordPress 5.8+ ve WooCommerce 5.5+ sürümlerinin kurulu ve aktif olduğundan emin olun.</p>
+					</div>
+					<p><strong>Adım Adım Kurulum Rehberi:</strong></p>
+					<ol style="margin-left: 20px; margin-bottom: 20px; font-size: 15px;">
+						<li style="margin-bottom: 8px;"><code>wooguard-anti-fraud</code> klasörünü bir ZIP dosyası haline getirin (örn: <code>wooguard-anti-fraud.zip</code>).</li>
+						<li style="margin-bottom: 8px;">WordPress yönetim panelinizden <strong>Eklentiler > Yeni Ekle > Eklenti Yükle</strong> yolunu izleyin.</li>
+						<li style="margin-bottom: 8px;">Oluşturduğunuz ZIP dosyasını seçin ve <strong>Hemen Yükle</strong> butonuna tıklayın.</li>
+						<li style="margin-bottom: 8px;">Yükleme bittikten sonra <strong>Eklentiyi Etkinleştir</strong> butonuna tıklayarak işlemi tamamlayın.</li>
+					</ol>
+				</div>
+			</section>
+
+			<section id="risk-rules">
+				<div class="lang-en">
+					<h2>How Risk Scoring Works</h2>
+					<p>Every checkout triggers a dynamic threat evaluation producing a composite score from 0 (lowest risk) to 100 (highest risk). Points are assigned based on the following weights:</p>
+				</div>
+				<div class="lang-tr">
+					<h2>Risk Hesaplama Mantığı</h2>
+					<p>Her siparişte arka planda bir risk puanı hesaplanır (0: En Güvenli, 100: En Riskli). Güvenlik motorunun puanlama yapısı aşağıdaki kriterlere göre ağırlıklandırılır:</p>
+				</div>
+
+				<table>
+					<thead>
+						<tr>
+							<th>
+								<span class="lang-en">Rule / Indicator</span>
+								<span class="lang-tr">Güvenlik Kuralı</span>
+							</th>
+							<th>
+								<span class="lang-en">Risk Points</span>
+								<span class="lang-tr">Risk Puanı</span>
+							</th>
+							<th>
+								<span class="lang-en">Description</span>
+								<span class="lang-tr">Açıklama</span>
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>
+								<strong>Disposable Email Address</strong>
+								<span class="lang-tr" style="display:block; font-size:12px; color:var(--text-muted);">Sahte/Geçici E-posta</span>
+							</td>
+							<td>+50 points</td>
+							<td>
+								<span class="lang-en">Checks domain against a known dictionary of 50+ disposable providers (e.g. yopmail).</span>
+								<span class="lang-tr">E-posta adresinin geçici uzantılı sahte servislerden alınıp alınmadığını kontrol eder.</span>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<strong>VPN/Proxy IP Detected</strong>
+								<span class="lang-tr" style="display:block; font-size:12px; color:var(--text-muted);">VPN veya Proxy IP</span>
+							</td>
+							<td>+30 points</td>
+							<td>
+								<span class="lang-en">IP address belongs to a hosting provider, VPN node, or open proxy list.</span>
+								<span class="lang-tr">İsteğin geldiği IP adresinin veri merkezi, proxy veya VPN servislerine ait olduğunu saptar.</span>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<strong>Country Mismatch</strong>
+								<span class="lang-tr" style="display:block; font-size:12px; color:var(--text-muted);">Ülke Uyumsuzluğu</span>
+							</td>
+							<td>+25 points</td>
+							<td>
+								<span class="lang-en">Billing country input conflicts with client's IP address country location.</span>
+								<span class="lang-tr">Fatura adresindeki ülke ile müşterinin bağlandığı ülkenin uyuşmadığını doğrular.</span>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<strong>Anonymous Headers</strong>
+								<span class="lang-tr" style="display:block; font-size:12px; color:var(--text-muted);">Anonim Başlıklar</span>
+							</td>
+							<td>+20 points</td>
+							<td>
+								<span class="lang-en">Mismatched proxy routing headers (like <code>HTTP_VIA</code>) detected in request.</span>
+								<span class="lang-tr">İnternet tarayıcısı üzerinden gönderilen proxy yönlendirme başlıklarını yakalar.</span>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<strong>Shipping Country Mismatch</strong>
+								<span class="lang-tr" style="display:block; font-size:12px; color:var(--text-muted);">Teslimat Ülkesi Farklılığı</span>
+							</td>
+							<td>+15 points</td>
+							<td>
+								<span class="lang-en">Billing country does not match shipping country address.</span>
+								<span class="lang-tr">Fatura ülkesi ile teslimat (kargo) ülkesinin farklı olduğunu tespit eder.</span>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<strong>High-Value Order Flag</strong>
+								<span class="lang-tr" style="display:block; font-size:12px; color:var(--text-muted);">Yüksek Tutar Riski</span>
+							</td>
+							<td>+15 points</td>
+							<td>
+								<span class="lang-en">Total purchase value meets or exceeds the configured high-value limits.</span>
+								<span class="lang-tr">Belirlenen sınırın üzerindeki sipariş tutarları için ek risk puanı atar.</span>
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<strong>Order Velocity Check</strong>
+								<span class="lang-tr" style="display:block; font-size:12px; color:var(--text-muted);">Sipariş Sıklığı (Velocity)</span>
+							</td>
+							<td>Up to +40 points</td>
+							<td>
+								<span class="lang-en">Calculates active orders from the same email or IP address in the past 24 hours.</span>
+								<span class="lang-tr">Aynı e-posta veya IP adresi üzerinden son 24 saatte gelen mükerrer denemeleri sayar.</span>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</section>
+
+			<section id="settings">
+				<div class="lang-en">
+					<h2>Shield Settings</h2>
+					<p>Configurations are managed via <strong>WooCommerce > WooGuard Anti-Fraud</strong> under the <em>Shield Settings</em> tab. We simplified settings titles and added descriptive tags for better usability:</p>
+				</div>
+				<div class="lang-tr">
+					<h2>Güvenlik Ayarları</h2>
+					<p>Ayarlarınızı <strong>WooCommerce > WooGuard Anti-Fraud</strong> menüsü altındaki <em>Güvenlik Ayarları</em> sekmesinden kolayca yönetebilirsiniz. Karmaşık terimler yerine sadeleştirilmiş ve etiketlendirilmiş ayarlar şunlardır:</p>
+				</div>
+
+				<div class="settings-detail">
+					<p>
+						<strong>1. IP Algılama Yöntemi (IP Source)</strong> 
+						<span class="settings-badge badge-adv">GELİŞMİŞ / ADVANCED</span>
+					</p>
+					<p class="lang-en">Determines how the client's actual IP address is read. Defaults to <code>REMOTE_ADDR</code> which prevents header spoofing. Select <code>Cloudflare</code> or <code>X-Forwarded-For</code> only if your site is behind a CDN or proxy server.</p>
+					<p class="lang-tr">Ziyaretçinin gerçek IP adresini nereden okuyacağimizi belirler. Varsayılan olarak <code>REMOTE_ADDR</code> (en güvenli olan doğrudan bağlantı) seçilidir. Sitenizde Cloudflare veya ters proxy varsa ilgili seçenekleri seçerek IP sahtekarlığını önleyebilirsiniz.</p>
+				</div>
+
+				<div class="settings-detail">
+					<p>
+						<strong>2. Şüpheli Sipariş Risk Limiti (Risk Threshold)</strong> 
+						<span class="settings-badge badge-sens">HASSASİYET / SENSITIVITY</span>
+					</p>
+					<p class="lang-en">The risk limit score (between 0 and 100). Any order scoring at or above this limit is automatically placed on "On-Hold" status to stop automated payment processing. Recommended: 70</p>
+					<p class="lang-tr">Güvenlik kontrolü sonrasında siparişe verilecek risk limiti sınırıdır. Bu değere ulaşan veya aşan siparişler otomatik olarak "Beklemede" (On-Hold) durumuna alınır. Önerilen: 70</p>
+				</div>
+
+				<div class="settings-detail">
+					<p>
+						<strong>3. Yüksek Tutar Risk Sınırı (High-Value Limit)</strong> 
+						<span class="settings-badge badge-boost">EK RİSK / RISK BOOST</span>
+					</p>
+					<p class="lang-en">Adds +15 risk points to any order exceeding this price threshold. Set to 0 to turn off this check.</p>
+					<p class="lang-tr">Bu tutarın üzerindeki siparişler hedef alınma riskine karşı otomatik +15 risk puanı alır. Devre dışı bırakmak için 0 yazabilirsiniz.</p>
+				</div>
+
+				<div class="settings-detail">
+					<p>
+						<strong>4. Geçici E-postaları Engelle (Block Temp Emails)</strong> 
+						<span class="settings-badge badge-sec">GÜVENLİK / FIREWALL</span>
+					</p>
+					<p class="lang-en">Prevents checkout processing completely if the customer uses temporary/disposable email domains.</p>
+					<p class="lang-tr">Geçici veya sahte e-posta uzantılarına sahip adreslerle alışveriş yapılmasını ödeme sayfasında (Checkout) anında durdurur.</p>
+				</div>
+
+				<div class="settings-detail">
+					<p>
+						<strong>5. Engellenen E-posta Uzantıları (Blocklist)</strong> 
+						<span class="settings-badge badge-list">ENGEL LİSTESİ / CUSTOM LIST</span>
+					</p>
+					<p class="lang-en">A custom block list for unwanted domains (one per line, e.g. <code>spamdomain.com</code>).</p>
+					<p class="lang-tr">Manuel olarak engellemek istediğiniz özel e-posta alan adlarını (her satıra bir uzantı gelecek şekilde, örn. <code>spamdomain.com</code>) buraya ekleyebilirsiniz.</p>
+				</div>
+			</section>
+
+			<section id="scanning">
+				<div class="lang-en">
+					<h2>On-Demand Scanning</h2>
+					<p>Store managers can audit orders at any time. Inside the WooCommerce Orders list, a dedicated <strong>Fraud Score</strong> column is displayed. If an order shows as <code>Unscanned</code>, clicking the badge triggers an immediate background AJAX scan.</p>
+					<p>Within individual order details pages, the <strong>WooGuard Risk Shield Meta Box</strong> displays detailed analysis: IP location, proxy/VPN status, 24h order velocity, and exact trigger reasons.</p>
+				</div>
+				<div class="lang-tr">
+					<h2>Manuel Tarama ve İnceleme</h2>
+					<p>Yöneticiler diledikleri zaman siparişleri tekrar tarayabilir veya inceleyebilir. WooCommerce Siparişler sayfasındaki <strong>Risk Puanı</strong> sütununda taranmamış siparişlerin rozetine tıklayarak sayfayı yenilemeden arka planda tarama başlatabilirsiniz.</p>
+					<p>Ayrıca sipariş detay sayfasındaki <strong>WooGuard Risk Shield Meta Box</strong> paneli sayesinde müşterinin IP konumu, proxy/VPN durumu, 24 saatlik sipariş sıklığı ve tetiklenen tüm güvenlik kurallarının detaylarını görebilirsiniz.</p>
+				</div>
+			</section>
+
+			<section id="developer">
+				<div class="lang-en">
+					<h2>Developer Guide</h2>
+					<p>WooGuard is structured cleanly with modular classes. All hooks are loaded inside the main loader class:</p>
+					<pre><code>// WooGuard Core Architecture Reference
+define( 'WOOGUARD_PATH', plugin_dir_path( __FILE__ ) );
+
+// Core Classes
+require_once WOOGUARD_PATH . 'includes/class-wooguard-security.php';
+require_once WOOGUARD_PATH . 'includes/class-wooguard-admin.php';
+require_once WOOGUARD_PATH . 'includes/class-wooguard-dashboard.php';</code></pre>
+					<div class="callout warning">
+						<div class="callout-title">Security & Nonces</div>
+						<p>Nonces (<code>wooguard_admin_nonce</code>) are fully localized for secure AJAX updates. Ensure modifications pass proper validation checks using <code>check_ajax_referer</code>.</p>
+					</div>
+				</div>
+				<div class="lang-tr">
+					<h2>Geliştirici Kılavuzu</h2>
+					<p>WooGuard, nesne yönelimli temiz bir kod mimarisine sahiptir. Tüm bileşenler ana yükleyici sınıf tarafından yüklenir:</p>
+					<pre><code>// WooGuard Core Architecture Reference
+define( 'WOOGUARD_PATH', plugin_dir_path( __FILE__ ) );
+
+// Core Classes
+require_once WOOGUARD_PATH . 'includes/class-wooguard-security.php';
+require_once WOOGUARD_PATH . 'includes/class-wooguard-admin.php';
+require_once WOOGUARD_PATH . 'includes/class-wooguard-dashboard.php';</code></pre>
+					<div class="callout warning">
+						<div class="callout-title">Güvenlik ve CSRF Koruması</div>
+						<p>AJAX istekleri ve ayar kayıtlarında <code>check_ajax_referer</code> ve yetki sorgulamaları (<code>manage_woocommerce</code>) kullanılmaktadır. Kodda değişiklik yaparken nonce doğrulamalarına dikkat edin.</p>
+					</div>
+				</div>
+			</section>
+		</div>
+	</main>
+
+	<script>
+		// Language Switcher Logic
+		const langButtons = document.querySelectorAll('.lang-btn-sidebar');
+		
+		langButtons.forEach(btn => {
+			btn.addEventListener('click', () => {
+				// Remove active class from all buttons
+				langButtons.forEach(b => b.classList.remove('active'));
+				
+				// Add active class to clicked button
+				btn.classList.add('active');
+				
+				// Set lang attribute on body
+				const lang = btn.getAttribute('data-lang');
+				document.body.setAttribute('lang', lang);
+			});
+		});
+
+		// Highlight Active Navigation on Scroll
+		const sections = document.querySelectorAll('section');
+		const navLinks = document.querySelectorAll('.doc-nav li');
+
+		window.addEventListener('scroll', () => {
+			let current = '';
+			sections.forEach(section => {
+				const sectionTop = section.offsetTop;
+				const sectionHeight = section.clientHeight;
+				if (pageYOffset >= (sectionTop - 60)) {
+					current = section.getAttribute('id');
+				}
+			});
+
+			navLinks.forEach(li => {
+				li.classList.remove('active');
+				if (li.querySelector('a').getAttribute('href') === `#${current}`) {
+					li.classList.add('active');
+				}
+			});
+		});
+	</script>
+</body>
+</html>
